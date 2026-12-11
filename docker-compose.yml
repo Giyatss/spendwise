@@ -1,0 +1,10 @@
+services:
+  backend:
+    build: ./backend
+    ports: ["5000:5000"]
+    environment:
+      JWT_SECRET: ganti-dengan-rahasia-anda
+  frontend:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [backend]
