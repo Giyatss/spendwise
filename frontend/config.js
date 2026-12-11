@@ -2,4 +2,4 @@
 const lokal = ["localhost", "127.0.0.1"].includes(location.hostname);
 window.API_BASE = lokal
   ? "http://localhost:5000/api/v1"
-  : "https://GANTI-URL-BACKEND.vercel.app/api/v1";
+  : "https://spendwise-api-kel3.vercel.app/api/v1";
