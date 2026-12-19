@@ -3,7 +3,10 @@ services:
     build: ./backend
     ports: ["5000:5000"]
     environment:
-      JWT_SECRET: ganti-dengan-rahasia-anda
+      APP_ENV: ${APP_ENV:-production}
+      JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di file .env atau environment}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
   frontend:
     build: ./frontend
     ports: ["8080:80"]

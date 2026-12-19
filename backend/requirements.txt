@@ -1,4 +1,7 @@
+# Dependensi runtime SpendWise backend (semua dideklarasikan eksplisit, versi dikunci)
 Flask==3.0.3
+Werkzeug==3.1.9        # dipakai langsung (werkzeug.security), jadi dideklarasikan sendiri
 flask-cors==4.0.1
 PyJWT==2.9.0
+python-dotenv==1.0.1
 gunicorn==22.0.0

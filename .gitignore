@@ -1,0 +1,13 @@
+# Codebase hanya berisi kode; file hasil/rahasia tidak ikut di-commit
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+.pytest_cache/
+*.log
+# Rahasia & konfigurasi lokal (template .env.example & .env.development boleh)
+.env
+.env.production
+.env.local
+backend/.env.production
