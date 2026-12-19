@@ -1,5 +1,7 @@
-"""SpendWise backend (Flask, REST/HTTP, JWT, data in-memory tanpa database)."""
-import os
+"""SpendWise backend (Flask, REST/HTTP, JWT, data in-memory tanpa database).
+
+Konfigurasi dibaca dari environment (lihat config.py), bukan ditulis di kode.
+"""
 import datetime as dt
 from functools import wraps
 
@@ -8,25 +10,38 @@ from flask import Flask, g, jsonify, request
 from flask_cors import CORS
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from config import Config, validate
+
+validate(Config)  # berhenti dengan pesan jelas bila JWT_SECRET kosong / tidak aman
+
 app = Flask(__name__)
-CORS(app)
-SECRET = os.environ.get("JWT_SECRET", "dev-secret-ganti-di-produksi")
+CORS(app, origins=Config.CORS_ORIGINS)
+SECRET = Config.JWT_SECRET
 API = "/api/v1"
 
-# ---------- Data awal (hardcoded, hilang saat restart) ----------
-users = {1: {"id": 1, "nama": "Faril", "email": "faril@mail.com",
-             "password": generate_password_hash("password123")}}
-kategori = {1: {"id": 1, "user_id": 1, "nama": "Makanan"},
-            2: {"id": 2, "user_id": 1, "nama": "Transportasi"},
-            3: {"id": 3, "user_id": 1, "nama": "Gaji"}}
-transaksi = {
-    1: {"id": 1, "user_id": 1, "kategori_id": 1, "tipe": "pengeluaran",
-        "jumlah": 25000, "tanggal": "2026-11-10", "catatan": "Makan siang"},
-    2: {"id": 2, "user_id": 1, "kategori_id": 2, "tipe": "pengeluaran",
-        "jumlah": 12000, "tanggal": "2026-11-11", "catatan": "Ongkos angkot"},
-    3: {"id": 3, "user_id": 1, "kategori_id": 3, "tipe": "pemasukan",
-        "jumlah": 2000000, "tanggal": "2026-11-01", "catatan": "Uang bulanan"},
-}
+# ---------- Data (in-memory, hilang saat restart) ----------
+users, kategori, transaksi = {}, {}, {}
+
+
+def seed_demo_data():
+    """Data awal untuk demo; hanya diisi bila SEED_DEMO_DATA=true (default: development)."""
+    users[1] = {"id": 1, "nama": "Faril", "email": "faril@mail.com",
+                "password": generate_password_hash("password123")}
+    kategori.update({
+        1: {"id": 1, "user_id": 1, "nama": "Makanan"},
+        2: {"id": 2, "user_id": 1, "nama": "Transportasi"},
+        3: {"id": 3, "user_id": 1, "nama": "Gaji"}})
+    transaksi.update({
+        1: {"id": 1, "user_id": 1, "kategori_id": 1, "tipe": "pengeluaran",
+            "jumlah": 25000, "tanggal": "2026-11-10", "catatan": "Makan siang"},
+        2: {"id": 2, "user_id": 1, "kategori_id": 2, "tipe": "pengeluaran",
+            "jumlah": 12000, "tanggal": "2026-11-11", "catatan": "Ongkos angkot"},
+        3: {"id": 3, "user_id": 1, "kategori_id": 3, "tipe": "pemasukan",
+            "jumlah": 2000000, "tanggal": "2026-11-01", "catatan": "Uang bulanan"}})
+
+
+if Config.SEED_DEMO_DATA:
+    seed_demo_data()
 
 
 def next_id(store):
@@ -43,7 +58,7 @@ def public_user(u):
 
 # ---------- Autentikasi ----------
 def make_token(uid):
-    exp = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)
+    exp = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=Config.JWT_EXPIRE_HOURS)
     return jwt.encode({"sub": str(uid), "exp": exp}, SECRET, algorithm="HS256")
 
 
@@ -281,4 +296,4 @@ def summary():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host=Config.HOST, port=Config.PORT, debug=Config.DEBUG)

@@ -1,0 +1,15 @@
+{
+  "name": "spendwise-frontend",
+  "version": "1.0.0",
+  "description": "SpendWise frontend (HTML + JavaScript) - CAK3EAB3 Kelompok 3",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "serve . -l 8080"
+  },
+  "devDependencies": {
+    "serve": "14.2.4"
+  }
+}
